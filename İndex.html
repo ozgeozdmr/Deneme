@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bizim Noel Kar Küremiz ❄️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Pacifico&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1b2735 0%, #090a0f 100%);
+            color: #fff;
+            font-family: 'Fredoka', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Arka plan yıldızları */
+        .stars {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 50px 160px, #ddd, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 130px 80px, #fff, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            opacity: 0.4;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 10px;
+            z-index: 10;
+        }
+
+        .header h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 1.8rem;
+            color: #ff4d6d;
+            text-shadow: 0 0 10px rgba(255, 77, 109, 0.6);
+        }
+
+        .score-board {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 5px;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 18px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Kar Küresi Tasarımı */
+        .globe-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 5;
+        }
+
+        .snow-globe {
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.25), rgba(30, 60, 114, 0.6) 60%, rgba(15, 32, 65, 0.9) 100%);
+            box-shadow: 
+                inset 0 0 30px rgba(255, 255, 255, 0.5),
+                inset -10px -10px 30px rgba(0, 0, 0, 0.5),
+                0 0 40px rgba(135, 206, 250, 0.3);
+            border: 4px solid rgba(255, 255, 255, 0.4);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        /* Cam yansıması */
+        .snow-globe::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 45px;
+            width: 90px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            transform: rotate(-35deg);
+            pointer-events: none;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Kar Küresi Kaidesi (Altlık) */
+        .globe-base {
+            width: 240px;
+            height: 55px;
+            background: linear-gradient(180deg, #5c2c16 0%, #3a190a 100%);
+            border-radius: 15px 15px 30px 30px;
+            margin-top: -22px;
+            z-index: 6;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-top: 4px solid #d4af37;
+            border-bottom: 4px solid #240e04;
+            position: relative;
+        }
+
+        .plaque {
+            background: linear-gradient(45deg, #d4af37, #f9e29c, #d4af37);
+            color: #3a190a;
+            padding: 4px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+            letter-spacing: 0.5px;
+        }
+
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 12px;
+            z-index: 10;
+        }
+
+        button {
+            background: linear-gradient(135deg, #ff4d6d, #c9184a);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .hint {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #a8dadc;
+            text-align: center;
+        }
+
+        /* Sallama Animasyonu */
+        @keyframes shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(5deg); }
+            50% { transform: rotate(-5deg); }
+            75% { transform: rotate(3deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        .shaking {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Sürpriz Final Modalı */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #fff0f3, #ffe5ec);
+            color: #590d22;
+            padding: 30px;
+            border-radius: 25px;
+            max-width: 360px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(255, 77, 109, 0.8);
+            border: 4px solid #ff4d6d;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content h2 {
+            font-family: 'Pacifico', cursive;
+            color: #c9184a;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .modal-content p {
+            font-size: 1.05rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+
+    <div class="header">
+        <h1>Bizim Noel Küremiz ❄️</h1>
+        <div class="score-board">
+            <span>❤️ Sevgi Puanı: <strong id="score">0</strong> / 150</span>
+        </div>
+    </div>
+
+    <div class="globe-wrapper" id="globeWrapper">
+        <div class="snow-globe" id="snowGlobe">
+            <canvas id="gameCanvas" width="340" height="340"></canvas>
+        </div>
+        <div class="globe-base">
+            <div class="plaque">SEN & BEN • 2026</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="shakeGlobe()">❄️ Kar Küresini Salla</button>
+    </div>
+    <div class="hint">Karakterlerimizi hareket ettirmek için kürenin içinde parmağını veya fareyi kaydır!</div>
+
+    <!-- Sürpriz Mesaj Penceresi -->
+    <div class="modal" id="winModal">
+        <div class="modal-content">
+            <h2>Mutlu Noeller Sevgilim! 🎄❤️</h2>
+            <p id="loveMessage"></p>
+            <button onclick="resetGame()">Tekrar Oyna ❄️</button>
+        </div>
+    </div>
+
+    <script>
+        // BURADAKİ MESAJI İSTEDİĞİN GİBİ DÜZENLEYEBİLİRSİN:
+        const OZEL_MESAJ = "Seninle geçen her an bu kar küresi kadar büyülü ve sıcak. Yeni yılda da el ele, kedimizle ve kahkahalarımızla nice güzel anılar biriktirelim. Seni çok seviyorum! ❤️✨";
+        
+        const TARGET_SCORE = 150;
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const winModal = document.getElementById('winModal');
+        document.getElementById('loveMessage').innerText = OZEL_MESAJ;
+
+        let score = 0;
+        let gameWon = false;
+        let playerX = 170; // Karakterlerin X konumu
+
+        // Kar taneleri
+        let snowflakes = [];
+        for (let i = 0; i < 65; i++) {
+            snowflakes.push({
+                x: Math.random() * 340,
+                y: Math.random() * 340,
+                r: Math.random() * 3 + 1.5,
+                speedY: Math.random() * 1.2 + 0.5,
+                speedX: (Math.random() - 0.5) * 0.8
+            });
+        }
+
+        // Düşen hediyeler / kalpler
+        let items = [];
+        const itemTypes = [
+            { emoji: '❤️', points: 15 },
+            { emoji: '🎁', points: 20 },
+            { emoji: '🍬', points: 10 },
+            { emoji: '⭐', points: 25 }
+        ];
+
+        function spawnItem() {
+            if (gameWon) return;
+            const type = itemTypes[Math.floor(Math.random() * itemTypes.length)];
+            items.push({
+                x: 60 + Math.random() * 220,
+                y: 20,
+                emoji: type.emoji,
+                points: type.points,
+                speed: 1.8 + Math.random() * 1.2
+            });
+        }
+
+        setInterval(spawnItem, 1100);
+
+        // Kontrol (Dokunmatik ve Fare)
+        function updatePlayerPosition(clientX) {
+            const rect = canvas.getBoundingClientRect();
+            let relX = clientX - rect.left;
+            // Küre sınırları içinde tut
+            if (relX < 65) relX = 65;
+            if (relX > 275) relX = 275;
+            playerX = relX;
+        }
+
+        canvas.addEventListener('mousemove', (e) => updatePlayerPosition(e.clientX));
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            updatePlayerPosition(e.touches[0].clientX);
+        }, { passive: false });
+
+        // Küreyi sallama efekti
+        function shakeGlobe() {
+            const wrapper = document.getElementById('globeWrapper');
+            wrapper.classList.remove('shaking');
+            void wrapper.offsetWidth; // Reflow
+            wrapper.classList.add('shaking');
+
+            snowflakes.forEach(s => {
+                s.speedY = -(Math.random() * 4 + 2); // Karları yukarı fırlat
+                s.speedX = (Math.random() - 0.5) * 5;
+            });
+        }
+
+        // Arka plan: Çam ağaçları ve kar zemini
+        function drawBackground() {
+            // Uzak dağlar / tepeler
+            ctx.fillStyle = '#1d3557';
+            ctx.beginPath();
+            ctx.arc(100, 290, 90, 0, Math.PI * 2);
+            ctx.arc(250, 295, 100, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Çam ağacı (Sol)
+            drawTree(65, 250, 0.8);
+            // Çam ağacı (Sağ)
+            drawTree(275, 255, 0.9);
+
+            // Karlı Zemin
+            ctx.fillStyle = '#f1faee';
+            ctx.beginPath();
+            ctx.ellipse(170, 325, 160, 55, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawTree(x, y, scale) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = '#2d6a4f';
+            for (let i = 0; i < 3; i++) {
+                ctx.beginPath();
+                ctx.moveTo(0, -40 - i * 20);
+                ctx.lineTo(-25 + i * 3, -10 - i * 20);
+                ctx.lineTo(25 - i * 3, -10 - i * 20);
+                ctx.closePath();
+                ctx.fill();
+            }
+            // Ağaç süsleri
+            ctx.fillStyle = '#ff4d6d';
+            ctx.beginPath(); ctx.arc(-8, -20, 3, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#ffd166';
+            ctx.beginPath(); ctx.arc(10, -35, 3, 0, Math.PI*2); ctx.fill();
+            ctx.restore();
+        }
+
+        // SİZİN KARAKTERLERİNİZ VE KEDİNİZ
+        function drawCharacters(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // --- ERKEK ARKADAŞIN (Sol tarafta, kıvırcık koyu saçlı, bordo kazaklı) ---
+            const bfX = -22;
+            // Gövde (Bordo örgü kazak)
+            ctx.fillStyle = '#7209b7';
+            ctx.fillStyle = '#800f2f'; // Bordo kazak
+            ctx.beginPath();
+            ctx.roundRect(bfX - 16, -5, 32, 30, 10);
+            ctx.fill();
+
+            // Yüz
+            ctx.fillStyle = '#ffcdb2';
+            ctx.beginPath();
+            ctx.arc(bfX, -18, 15, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Kıvırcık Koyu Kahve/Siyah Saçlar
+            ctx.fillStyle = '#1b1b1b';
+            const curls = [
+                [-12, -28], [-6, -32], [0, -33], [6, -32], [12, -28],
+                [-14, -22], [14, -22], [-9, -30], [9, -30]
+            ];
+            curls.forEach(c => {
+                ctx.beginPath();
+                ctx.arc(bfX + c[0], c[1], 5.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Noel Şapkası (Erkek)
+            ctx.fillStyle = '#d90429';
+            ctx.beginPath();
+            ctx.moveTo(bfX - 12, -29);
+            ctx.lineTo(bfX + 12, -29);
+            ctx.lineTo(bfX - 4, -46);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.beginPath(); ctx.arc(bfX - 4, -47, 4, 0, Math.PI * 2); ctx.fill(); // Ponpon
+
+            // Gözler ve Gülümseme
+            ctx.fillStyle = '#2b2d42';
+            ctx.beginPath(); ctx.arc(bfX - 5, -19, 1.8, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(bfX + 5, -19, 1.8, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#2b2d42';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(bfX, -15, 5, 0.2, Math.PI - 0.2); ctx.stroke();
+
+
+            // --- SEN (Sağ tarafta, kumral uzun saçlı, krem peluş montlu) ---
+            const gfX = 22;
+            // Uzun Kumral Saç (Arka katman)
+            ctx.fillStyle = '#6f4e37';
+            ctx.beginPath();
+            ctx.roundRect(gfX - 16, -28, 32, 42, 12);
+            ctx.fill();
+
+            // Gövde (Krem/Bej peluş mont ve yeşil atkı)
+            ctx.fillStyle = '#f8edeb';
+            ctx.beginPath();
+            ctx.roundRect(gfX - 15, -5, 30, 30, 10);
+            ctx.fill();
+            // Yeşil atkı detayı
+            ctx.fillStyle = '#52796f';
+            ctx.fillRect(gfX - 12, -6, 24, 6);
+
+            // Yüz
+            ctx.fillStyle = '#ffe5d9';
+            ctx.beginPath();
+            ctx.arc(gfX, -18, 14, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ön Kakül / Saç Ayrımı
+            ctx.fillStyle = '#6f4e37';
+            ctx.beginPath();
+            ctx.arc(gfX - 7, -25, 8, Math.PI, Math.PI * 1.8);
+            ctx.arc(gfX + 7, -25, 8, Math.PI * 1.2, Math.PI * 2);
+            ctx.fill();
+
+            // Noel Şapkası (Kız)
+            ctx.fillStyle = '#d90429';
+            ctx.beginPath();
+            ctx.moveTo(gfX - 11, -28);
+            ctx.lineTo(gfX + 11, -28);
+            ctx.lineTo(gfX + 6, -45);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.beginPath(); ctx.arc(gfX + 6, -46, 4, 0, Math.PI * 2); ctx.fill();
+
+            // Gözler, Allık ve Gülümseme
+            ctx.fillStyle = '#2b2d42';
+            ctx.beginPath(); ctx.arc(gfX - 4.5, -18, 1.8, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(gfX + 4.5, -18, 1.8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255, 77, 109, 0.4)';
+            ctx.beginPath(); ctx.arc(gfX - 7, -15, 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(gfX + 7, -15, 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#2b2d42';
+            ctx.beginPath(); ctx.arc(gfX, -14, 4.5, 0.2, Math.PI - 0.2); ctx.stroke();
+
+            // --- ORTADAKİ MİNİK SİYAH-BEYAZ KEDİNİZ ---
+            ctx.fillStyle = '#1b1b1b';
+            ctx.beginPath(); ctx.arc(0, 12, 8, 0, Math.PI * 2); ctx.fill(); // Kafa
+            // Kulaklar
+            ctx.beginPath(); ctx.moveTo(-7, 7); ctx.lineTo(-4, 1); ctx.lineTo(-1, 6); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(7, 7); ctx.lineTo(4, 1); ctx.lineTo(1, 6); ctx.fill();
+            // Beyaz burun/ağız lekesi
+            ctx.fillStyle = '#fff';
+            ctx.beginPath(); ctx.arc(0, 14, 3.5, 0, Math.PI * 2); ctx.fill();
+            // Kedi Gözleri
+            ctx.fillStyle = '#ffd166';
+            ctx.beginPath(); ctx.arc(-3, 10, 1.2, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(3, 10, 1.2, 0, Math.PI * 2); ctx.fill();
+
+            ctx.restore();
+        }
+
+        function updateAndDraw() {
+            ctx.clearRect(0, 0, 340, 340);
+
+            drawBackground();
+
+            // Karakterleri çiz
+            drawCharacters(playerX, 268);
+
+            // Hediyeleri güncelle ve çiz
+            ctx.font = '24px Arial';
+            ctx.textAlign = 'center';
+            for (let i = items.length - 1; i >= 0; i--) {
+                let it = items[i];
+                it.y += it.speed;
+                ctx.fillText(it.emoji, it.x, it.y);
+
+                // Yakalama kontrolü
+                if (it.y > 235 && it.y < 285 && Math.abs(it.x - playerX) < 42) {
+                    score += it.points;
+                    scoreEl.innerText = score;
+                    items.splice(i, 1);
+
+                    if (score >= TARGET_SCORE && !gameWon) {
+                        gameWon = true;
+                        setTimeout(() => {
+                            winModal.style.display = 'flex';
+                        }, 300);
+                    }
+                    continue;
+                }
+
+                // Yere düşenleri sil
+                if (it.y > 320) {
+                    items.splice(i, 1);
+                }
+            }
+
+            // Kar tanelerini güncelle ve çiz
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            snowflakes.forEach(s => {
+                s.y += s.speedY;
+                s.x += s.speedX;
+
+                // Sallama sonrası yerçekimini normale döndür
+                if (s.speedY < 1.2) s.speedY += 0.08;
+                s.speedX *= 0.98;
+
+                if (s.y > 340) {
+                    s.y = 0;
+                    s.x = Math.random() * 340;
+                }
+                if (s.x > 340) s.x = 0;
+                if (s.x < 0) s.x = 340;
+
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            requestAnimationFrame(updateAndDraw);
+        }
+
+        function resetGame() {
+            score = 0;
+            scoreEl.innerText = score;
+            items = [];
+            gameWon = false;
+            winModal.style.display = 'none';
+            shakeGlobe();
+        }
+
+        // Başlangıçta küreyi salla ve oyunu başlat
+        shakeGlobe();
+        updateAndDraw();
+    </script>
+</body>
+</html>
