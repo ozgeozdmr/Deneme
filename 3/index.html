@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Karlı Kış Koşumuz ❄️🏃‍♂️🏃‍♀️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&family=Pacifico&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background: #0d1b2a;
+            color: #fff;
+            font-family: 'Quicksand', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 15px;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 720px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .title {
+            font-family: 'Pacifico', cursive;
+            font-size: 1.5rem;
+            color: #ff758f;
+            text-shadow: 0 2px 10px rgba(255, 117, 143, 0.4);
+        }
+
+        .scores {
+            display: flex;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 0.95rem;
+        }
+
+        .game-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 720px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 0 3px rgba(255, 255, 255, 0.2);
+            background: #1b263b;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 8;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(13, 27, 42, 0.78);
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .overlay h2 {
+            font-family: 'Pacifico', cursive;
+            font-size: 1.9rem;
+            color: #ffd166;
+            margin-bottom: 8px;
+        }
+
+        .overlay p {
+            font-size: 1rem;
+            color: #e0e1dd;
+            margin-bottom: 18px;
+            max-width: 400px;
+            line-height: 1.4;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ff4d6d, #c9184a);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 25px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+            transition: transform 0.15s;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .controls-hint {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #a8dadc;
+            text-align: center;
+        }
+
+        .mobile-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 12px;
+            width: 100%;
+            max-width: 720px;
+        }
+
+        .m-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .m-btn:active {
+            background: rgba(255, 77, 109, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="title">Karlı Kış Koşumuz ❄️</div>
+        <div class="scores">
+            <span>❤️ <strong id="heartScore">0</strong></span>
+            <span>Mesafe: <strong id="distScore">0000</strong>m</span>
+            <span>Rekor: <strong id="highScore">0000</strong>m</span>
+        </div>
+    </div>
+
+    <div class="game-wrapper">
+        <canvas id="runnerCanvas" width="720" height="360"></canvas>
+
+        <!-- Başlangıç / Oyun Bitti Ekranı -->
+        <div class="overlay" id="menuOverlay">
+            <h2 id="menuTitle">Kış Masalı Koşusu 🎄</h2>
+            <p id="menuDesc">Kardan adamların ve buzların üzerinden atla, kalpleri topla! Kedimiz de peşimizden koşuyor.</p>
+            <button class="btn" onclick="startGame()">Koşmaya Başla! 🏃‍♂️🏃‍♀️</button>
+        </div>
+    </div>
+
+    <div class="mobile-controls">
+        <button class="m-btn" onmousedown="startDuck()" onmouseup="endDuck()" ontouchstart="startDuck()" ontouchend="endDuck()">⬇️ Eğil (Kartopu)</button>
+        <button class="m-btn" onclick="jump()">⬆️ Zıpla (Çift Zıplama)</button>
+    </div>
+
+    <div class="controls-hint">
+        Ekrana dokun veya <b>Boşluk / Yukarı Ok</b> ile zıpla (havada 2. kez basarsan çift zıplar!).
+    </div>
+
+    <script>
+        const canvas = document.getElementById('runnerCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Ses Efektleri (Web Audio API)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+
+            if (type === 'jump') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, now);
+                osc.frequency.exponentialRampToValueAtTime(620, now + 0.14);
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                osc.start(now); osc.stop(now + 0.15);
+            } else if (type === 'heart') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(660, now);
+                osc.frequency.setValueAtTime(880, now + 0.07);
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                osc.start(now); osc.stop(now + 0.2);
+            } else if (type === 'hit') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.linearRampToValueAtTime(60, now + 0.3);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                osc.start(now); osc.stop(now + 0.3);
+            }
+        }
+
+        // Oyun Değişkenleri
+        const GROUND_Y = 295;
+        let isRunning = false;
+        let frame = 0;
+        let gameSpeed = 5.5;
+        let distance = 0;
+        let highScore = localStorage.getItem('snowRunnerHigh') || 0;
+        let hearts = 0;
+
+        document.getElementById('highScore').innerText = String(Math.floor(highScore)).padStart(4, '0');
+
+        // Oyuncu Fizik Nesnesi (İkiniz + Kediniz)
+        const runner = {
+            x: 110,
+            y: GROUND_Y,
+            vy: 0,
+            gravity: 0.68,
+            jumpPower: -12.8,
+            jumpsLeft: 2,
+            isDucking: false,
+            width: 56,
+            height: 54
+        };
+
+        // Kar Taneleri
+        const snowflakes = Array.from({ length: 65 }, () => ({
+            x: Math.random() * 720,
+            y: Math.random() * 360,
+            r: Math.random() * 2.5 + 1,
+            speed: Math.random() * 1.5 + 0.8
+        }));
+
+        // Arka Plan Dağları ve Ağaçları (Parallax)
+        let trees = [];
+        for (let i = 0; i < 6; i++) {
+            trees.push({ x: i * 140 + Math.random() * 40, scale: 0.7 + Math.random() * 0.4 });
+        }
+
+        let obstacles = [];
+        let collectibles = [];
+        let particles = [];
+        let nextObstacleTimer = 0;
+
+        function jump() {
+            if (!isRunning) return;
+            if (runner.jumpsLeft > 0) {
+                runner.vy = runner.jumpPower;
+                runner.jumpsLeft--;
+                runner.isDucking = false;
+                playSound('jump');
+                // Zıplama kar parçacıkları
+                for (let i = 0; i < 8; i++) {
+                    particles.push({
+                        x: runner.x + (Math.random() - 0.5) * 30,
+                        y: runner.y,
+                        vx: (Math.random() - 0.5) * 3 - 1,
+                        vy: -Math.random() * 2.5,
+                        life: 1
+                    });
+                }
+            }
+        }
+
+        function startDuck() {
+            if (!isRunning) return;
+            runner.isDucking = true;
+            if (runner.y < GROUND_Y) runner.vy += 4; // Havadaysa hızlı yere in
+        }
+
+        function endDuck() {
+            runner.isDucking = false;
+        }
+
+        // Klavye & Dokunmatik Kontroller
+        window.addEventListener('keydown', e => {
+            if (e.code === 'Space' || e.code === 'ArrowUp') {
+                e.preventDefault();
+                if (!isRunning) startGame();
+                else jump();
+            }
+            if (e.code === 'ArrowDown') {
+                e.preventDefault();
+                startDuck();
+            }
+        });
+
+        window.addEventListener('keyup', e => {
+            if (e.code === 'ArrowDown') endDuck();
+        });
+
+        canvas.addEventListener('touchstart', e => {
+            e.preventDefault();
+            if (isRunning) jump();
+        }, { passive: false });
+
+        canvas.addEventListener('mousedown', () => {
+            if (isRunning) jump();
+        });
+
+        function spawnObstacle() {
+            const rand = Math.random();
+            if (rand < 0.45) {
+                // Kardan Adam Engeli
+                obstacles.push({ x: 750, y: GROUND_Y, w: 32, h: 46, type: 'snowman' });
+            } else if (rand < 0.78) {
+                // Hediye Yığını Engeli
+                obstacles.push({ x: 750, y: GROUND_Y, w: 38, h: 34, type: 'gifts' });
+            } else {
+                // Havadan Uçan Kartopu (Eğilerek veya zıplayarak geçilir)
+                obstacles.push({ x: 750, y: GROUND_Y - 46, w: 26, h: 26, type: 'snowball' });
+            }
+
+            // Bazen engelin üstüne veya arasına toplanabilir kalp koy
+            if (Math.random() < 0.7) {
+                collectibles.push({
+                    x: 755 + Math.random() * 40,
+                    y: GROUND_Y - (Math.random() < 0.5 ? 75 : 25),
+                    collected: false
+                });
+            }
+        }
+
+        // Arka Plan Çizimi
+        function drawBackground() {
+            // Gece/Alacakaranlık Gökyüzü
+            const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+            sky.addColorStop(0, '#0d1b2a');
+            sky.addColorStop(0.6, '#1b263b');
+            sky.addColorStop(1, '#415a77');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, 720, 360);
+
+            // Hilal Ay ve Yıldızlar
+            ctx.fillStyle = '#fff3b0';
+            ctx.beginPath();
+            ctx.arc(610, 65, 22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#142133';
+            ctx.beginPath();
+            ctx.arc(600, 60, 19, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Uzak Karlı Dağlar
+            ctx.fillStyle = '#273c56';
+            ctx.beginPath();
+            ctx.moveTo(0, GROUND_Y);
+            ctx.lineTo(120, 165);
+            ctx.lineTo(260, GROUND_Y);
+            ctx.lineTo(410, 145);
+            ctx.lineTo(580, GROUND_Y);
+            ctx.lineTo(720, 180);
+            ctx.lineTo(720, GROUND_Y);
+            ctx.fill();
+
+            // Hareket Eden Çam Ağaçları
+            trees.forEach(t => {
+                if (isRunning) t.x -= gameSpeed * 0.35;
+                if (t.x < -50) t.x = 760;
+
+                ctx.save();
+                ctx.translate(t.x, GROUND_Y);
+                ctx.scale(t.scale, t.scale);
+                ctx.fillStyle = '#1b4332';
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, -45 - i * 18);
+                    ctx.lineTo(-22 + i * 2, -12 - i * 18);
+                    ctx.lineTo(22 - i * 2, -12 - i * 18);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+            });
+
+            // Karlı Zemin
+            ctx.fillStyle = '#f8f9fa';
+            ctx.fillRect(0, GROUND_Y, 720, 360 - GROUND_Y);
+            ctx.fillStyle = '#caf0f8';
+            ctx.fillRect(0, GROUND_Y + 8, 720, 360 - GROUND_Y);
+
+            // Zemin Hız Çizgileri
+            ctx.fillStyle = '#90e0ef';
+            for (let i = 0; i < 12; i++) {
+                const lineX = ((i * 70) - (frame * gameSpeed)) % 770;
+                const drawX = lineX < -30 ? lineX + 770 : lineX;
+                ctx.fillRect(drawX, GROUND_Y + 14 + (i % 3) * 12, 22, 3);
+            }
+        }
+
+        // SİZ İKİNİZ VE KEDİNİZ (KOŞAN ANİMASYONLU KARAKTERLER)
+        function drawCharacters() {
+            const runCycle = isRunning && runner.y >= GROUND_Y ? Math.sin(frame * 0.35) : 0;
+            const duckScaleY = runner.isDucking ? 0.65 : 1;
+
+            // --- 1. ARKADAN KOŞAN SİYAH-BEYAZ KEDİNİZ ---
+            const catBounce = isRunning ? Math.abs(Math.sin(frame * 0.35 + 1)) * 6 : 0;
+            const catY = runner.y - catBounce;
+            const catX = runner.x - 42;
+
+            ctx.save();
+            ctx.translate(catX, catY);
+            // Kuyruk
+            ctx.strokeStyle = '#181818';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-6, -10);
+            ctx.quadraticCurveTo(-15, -18 + Math.sin(frame * 0.3) * 4, -12, -24);
+            ctx.stroke();
+            // Gövde & Kafa
+            ctx.fillStyle = '#181818';
+            ctx.beginPath(); ctx.ellipse(0, -8, 10, 7, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(7, -14, 6.5, 0, Math.PI * 2); ctx.fill();
+            // Kulaklar
+            ctx.beginPath(); ctx.moveTo(3, -19); ctx.lineTo(5, -25); ctx.lineTo(8, -19); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(8, -19); ctx.lineTo(11, -25); ctx.lineTo(12, -18); ctx.fill();
+            // Beyaz Göğüs Lekesi
+            ctx.fillStyle = '#fff';
+            ctx.beginPath(); ctx.arc(6, -8, 4, 0, Math.PI * 2); ctx.fill();
+            // Göz
+            ctx.fillStyle = '#ffd166';
+            ctx.beginPath(); ctx.arc(9, -15, 1.3, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+
+            // --- 2. ERKEK ARKADAŞIN & SEN (YAN YANA KOŞU) ---
+            ctx.save();
+            ctx.translate(runner.x, runner.y);
+            ctx.scale(1, duckScaleY);
+
+            // Zemin Gölgesi
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+            ctx.beginPath();
+            ctx.ellipse(0, 2, 34, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // A) ERKEK ARKADAŞIN (Bordo Kazaklı, Kıvırcık Saçlı - Hafif Arkada/Solda)
+            const bx = -12;
+            const bBounce = Math.abs(runCycle) * 3;
+            // Bacaklar
+            ctx.strokeStyle = '#1d3557';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(bx - 3, -14 - bBounce); ctx.lineTo(bx - 3 + runCycle * 8, -2); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(bx + 3, -14 - bBounce); ctx.lineTo(bx + 3 - runCycle * 8, -2); ctx.stroke();
+
+            // Gövde (Bordo kazak)
+            ctx.fillStyle = '#780024';
+            ctx.beginPath(); ctx.roundRect(bx - 12, -36 - bBounce, 24, 24, 8); ctx.fill();
+
+            // Kafa & Kıvırcık Saçlar
+            ctx.fillStyle = '#f8c8b0';
+            ctx.beginPath(); ctx.arc(bx + 2, -46 - bBounce, 12, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#181818';
+            [[-7, -53], [-2, -57], [4, -57], [9, -53], [-9, -47], [1, -54]].forEach(c => {
+                ctx.beginPath(); ctx.arc(bx + c[0], c[1] - bBounce, 4.5, 0, Math.PI * 2); ctx.fill();
+            });
+            // Noel Şapkası
+            ctx.fillStyle = '#d90429';
+            ctx.beginPath();
+            ctx.moveTo(bx - 7, -55 - bBounce); ctx.lineTo(bx + 11, -55 - bBounce); ctx.lineTo(bx - 6, -69 - bBounce);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.beginPath(); ctx.arc(bx - 6, -70 - bBounce, 3.2, 0, Math.PI * 2); ctx.fill();
+            // Göz & Gülümseme
+            ctx.fillStyle = '#181818';
+            ctx.beginPath(); ctx.arc(bx + 6, -47 - bBounce, 1.6, 0, Math.PI * 2); ctx.fill();
+
+            // B) SEN (Krem Peluş Montlu, Yeşil Atkılı, Kumral Saçlı - Önde/Sağda)
+            const gx = 14;
+            const gBounce = Math.abs(Math.sin(frame * 0.35 + 0.5)) * 3;
+            // Bacaklar
+            ctx.strokeStyle = '#2b2d42';
+            ctx.lineWidth = 4.5;
+            ctx.beginPath(); ctx.moveTo(gx - 3, -14 - gBounce); ctx.lineTo(gx - 3 - runCycle * 8, -2); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(gx + 3, -14 - gBounce); ctx.lineTo(gx + 3 + runCycle * 8, -2); ctx.stroke();
+
+            // Uzun Kumral Saç (Rüzgarda geriye uçuşuyor)
+            ctx.fillStyle = '#6b442a';
+            ctx.beginPath();
+            ctx.roundRect(gx - 16 - Math.abs(runCycle) * 3, -54 - gBounce, 24, 34, 10);
+            ctx.fill();
+
+            // Krem Peluş Mont
+            ctx.fillStyle = '#f7ede2';
+            ctx.beginPath(); ctx.roundRect(gx - 11, -35 - gBounce, 23, 23, 8); ctx.fill();
+            // Yeşil Atkı
+            ctx.fillStyle = '#4a6b53';
+            ctx.fillRect(gx - 10, -36 - gBounce, 20, 5);
+            ctx.fillRect(gx - 14, -35 - gBounce, 5, 11); // Uçuşan atkı ucu
+
+            // Kafa & Noel Şapkası
+            ctx.fillStyle = '#ffe5d9';
+            ctx.beginPath(); ctx.arc(gx + 1, -45 - gBounce, 11, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#6b442a';
+            ctx.beginPath(); ctx.arc(gx - 2, -50 - gBounce, 7, Math.PI, Math.PI * 1.9); ctx.fill();
+
+            ctx.fillStyle = '#d90429';
+            ctx.beginPath();
+            ctx.moveTo(gx - 8, -53 - gBounce); ctx.lineTo(gx + 9, -53 - gBounce); ctx.lineTo(gx - 5, -67 - gBounce);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.beginPath(); ctx.arc(gx - 5, -68 - gBounce, 3, 0, Math.PI * 2); ctx.fill();
+
+            // Göz & Allık
+            ctx.fillStyle = '#181818';
+            ctx.beginPath(); ctx.arc(gx + 5, -46 - gBounce, 1.6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255, 77, 109, 0.45)';
+            ctx.beginPath(); ctx.arc(gx + 3, -43 - gBounce, 2.2, 0, Math.PI * 2); ctx.fill();
+
+            ctx.restore();
+        }
+
+        // Engelleri Çiz
+        function drawObstacles() {
+            obstacles.forEach(obs => {
+                if (obs.type === 'snowman') {
+                    // Kardan Adam
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath(); ctx.arc(obs.x + 16, obs.y - 12, 13, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(obs.x + 16, obs.y - 31, 9, 0, Math.PI * 2); ctx.fill();
+                    // Havuç Burun
+                    ctx.fillStyle = '#fb8500';
+                    ctx.beginPath(); ctx.moveTo(obs.x + 12, obs.y - 31); ctx.lineTo(obs.x + 3, obs.y - 29); ctx.lineTo(obs.x + 12, obs.y - 28); ctx.fill();
+                    // Kırmızı Atkı
+                    ctx.fillStyle = '#d90429';
+                    ctx.fillRect(obs.x + 8, obs.y - 23, 16, 4);
+                } else if (obs.type === 'gifts') {
+                    // Hediye Kutuları
+                    ctx.fillStyle = '#e63946';
+                    ctx.fillRect(obs.x, obs.y - 24, 24, 24);
+                    ctx.fillStyle = '#ffd166';
+                    ctx.fillRect(obs.x + 10, obs.y - 24, 4, 24);
+                    ctx.fillStyle = '#2a9d8f';
+                    ctx.fillRect(obs.x + 18, obs.y - 34, 20, 34);
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(obs.x + 26, obs.y - 34, 4, 34);
+                } else if (obs.type === 'snowball') {
+                    // Uçan Kartopu
+                    ctx.fillStyle = '#caf0f8';
+                    ctx.beginPath(); ctx.arc(obs.x + 13, obs.y - 13, 12, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = '#90e0ef';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+            });
+        }
+
+        function update() {
+            frame++;
+            ctx.clearRect(0, 0, 720, 360);
+
+            drawBackground();
+
+            if (isRunning) {
+                // Mesafe ve Hız Artışı
+                distance += gameSpeed * 0.05;
+                gameSpeed += 0.0012;
+                document.getElementById('distScore').innerText = String(Math.floor(distance)).padStart(4, '0');
+
+                // Oyuncu Yerçekimi
+                runner.vy += runner.gravity;
+                runner.y += runner.vy;
+                if (runner.y >= GROUND_Y) {
+                    runner.y = GROUND_Y;
+                    runner.vy = 0;
+                    runner.jumpsLeft = 2;
+                }
+
+                // Engel Üretimi
+                nextObstacleTimer--;
+                if (nextObstacleTimer <= 0) {
+                    spawnObstacle();
+                    nextObstacleTimer = Math.floor(65 + Math.random() * 55 - Math.min(25, gameSpeed * 2));
+                }
+
+                // Engelleri Güncelle & Çarpışma Kontrolü
+                const hitHeight = runner.isDucking ? 30 : 48;
+                const playerBox = {
+                    x: runner.x - 16,
+                    y: runner.y - hitHeight,
+                    w: 36,
+                    h: hitHeight
+                };
+
+                for (let i = obstacles.length - 1; i >= 0; i--) {
+                    const obs = obstacles[i];
+                    obs.x -= gameSpeed;
+
+                    const obsBox = {
+                        x: obs.x + 4,
+                        y: obs.y - obs.h + 4,
+                        w: obs.w - 8,
+                        h: obs.h - 6
+                    };
+
+                    // AABB Çarpışma Testi
+                    if (
+                        playerBox.x < obsBox.x + obsBox.w &&
+                        playerBox.x + playerBox.w > obsBox.x &&
+                        playerBox.y < obsBox.y + obsBox.h &&
+                        playerBox.y + playerBox.h > obsBox.y
+                    ) {
+                        gameOver();
+                        return;
+                    }
+
+                    if (obs.x < -50) obstacles.splice(i, 1);
+                }
+
+                // Kalpleri Güncelle
+                ctx.font = '22px Arial';
+                for (let i = collectibles.length - 1; i >= 0; i--) {
+                    const c = collectibles[i];
+                    c.x -= gameSpeed;
+                    const floatY = c.y + Math.sin(frame * 0.1) * 4;
+                    ctx.fillText('❤️', c.x, floatY);
+
+                    if (
+                        Math.abs((runner.x + 5) - (c.x + 10)) < 28 &&
+                        Math.abs((runner.y - 25) - (floatY - 10)) < 30
+                    ) {
+                        hearts++;
+                        distance += 15; // Bonus mesafe
+                        document.getElementById('heartScore').innerText = hearts;
+                        playSound('heart');
+                        collectibles.splice(i, 1);
+                        continue;
+                    }
+
+                    if (c.x < -30) collectibles.splice(i, 1);
+                }
+            }
+
+            drawObstacles();
+            drawCharacters();
+
+            // Zıplama Kar Parçacıkları
+            ctx.fillStyle = '#fff';
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.05;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.globalAlpha = p.life;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            // Yağan Kar
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            snowflakes.forEach(s => {
+                s.y += s.speed;
+                s.x -= isRunning ? gameSpeed * 0.3 : 0.4;
+                if (s.y > 360) { s.y = 0; s.x = Math.random() * 720; }
+                if (s.x < 0) s.x = 720;
+                ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+            });
+
+            requestAnimationFrame(update);
+        }
+
+        function startGame() {
+            isRunning = true;
+            distance = 0;
+            hearts = 0;
+            gameSpeed = 5.5;
+            obstacles = [];
+            collectibles = [];
+            runner.y = GROUND_Y;
+            runner.vy = 0;
+            runner.isDucking = false;
+            document.getElementById('heartScore').innerText = '0';
+            document.getElementById('menuOverlay').style.display = 'none';
+        }
+
+        function gameOver() {
+            isRunning = false;
+            playSound('hit');
+            const finalDist = Math.floor(distance);
+            if (finalDist > highScore) {
+                highScore = finalDist;
+                localStorage.setItem('snowRunnerHigh', highScore);
+                document.getElementById('highScore').innerText = String(highScore).padStart(4, '0');
+            }
+            document.getElementById('menuTitle').innerText = 'Kardan Adama Çarptık! ⛄';
+            document.getElementById('menuDesc').innerText = `Birlikte ${finalDist}m koştunuz ve ${hearts} kalp topladınız! ❤️`;
+            document.querySelector('#menuOverlay .btn').innerText = 'Tekrar Koş ❄️';
+            document.getElementById('menuOverlay').style.display = 'flex';
+        }
+
+        update();
+    </script>
+</body>
+</html>
